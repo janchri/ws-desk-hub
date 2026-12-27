@@ -5,6 +5,8 @@ name: Build
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -16,6 +18,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: Coding style (clang-format & ruff)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Run pre-commit checks
+        run: |
+          python -m pip install -r requirements.txt
+          pre-commit run --all-files --show-diff-on-failure
+
   build:
     name: Build artifacts
     runs-on: ubuntu-24.04
@@ -52,7 +76,7 @@ jobs:
           west packages -m hal_espressif -m mcuboot pip --install --ignore-venv-check
           west zephyr-export
           west sdk install -t xtensa-espressif_esp32s3_zephyr-elf -H --personal-access-token "$GITHUB_TOKEN"
-          west blobs fetch -l 'lib/esp32s3/.*' hal_espressif
+          west blobs fetch hal_espressif
 
       - name: Build native simulator and data bundle
         run: |
