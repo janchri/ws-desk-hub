@@ -6,18 +6,56 @@
 #define _POSIX_C_SOURCE 200809L
 #include <dirent.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
+#ifndef PATH_MAX
+#define PATH_MAX 4096
+#endif
+
 static int website_fd = -1;
 static DIR *template_dir;
 
-int desk_hub_host_templates_open(const char *path)
+static int resolve_exe_rel(const char *rel_path, char *out, size_t cap)
 {
-	template_dir = opendir(path);
+	if (!rel_path || !rel_path[0]) {
+		return -1;
+	}
+	char exe[PATH_MAX];
+	ssize_t len = readlink("/proc/self/exe", exe, sizeof(exe) - 1);
+	if (len <= 0) {
+		return -1;
+	}
+	exe[len] = '\0';
+	char *slash = strrchr(exe, '/');
+	if (!slash) {
+		return -1;
+	}
+	size_t dir_len = (size_t)(slash - exe);
+	size_t rel_len = strlen(rel_path);
+	if (dir_len + 1 + rel_len + 1 > cap) {
+		return -1;
+	}
+	memcpy(out, exe, dir_len);
+	out[dir_len] = '/';
+	memcpy(out + dir_len + 1, rel_path, rel_len + 1);
+	return 0;
+}
+
+int desk_hub_host_templates_open(const char *path, const char *rel_path)
+{
+	char bundled[PATH_MAX];
+	template_dir = NULL;
+	if (resolve_exe_rel(rel_path, bundled, sizeof(bundled)) == 0) {
+		template_dir = opendir(bundled);
+	}
+	if (!template_dir && path) {
+		template_dir = opendir(path);
+	}
 	return template_dir ? 0 : -1;
 }
 
@@ -50,9 +88,16 @@ void desk_hub_host_templates_close(void)
 	template_dir = NULL;
 }
 
-int desk_hub_host_website_open(const char *path)
+int desk_hub_host_website_open(const char *path, const char *rel_path)
 {
-	website_fd = open(path, O_RDONLY);
+	char bundled[PATH_MAX];
+	website_fd = -1;
+	if (resolve_exe_rel(rel_path, bundled, sizeof(bundled)) == 0) {
+		website_fd = open(bundled, O_RDONLY);
+	}
+	if (website_fd < 0 && path) {
+		website_fd = open(path, O_RDONLY);
+	}
 	return website_fd < 0 ? -1 : 0;
 }
 

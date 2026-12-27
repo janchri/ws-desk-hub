@@ -5,6 +5,7 @@
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -896,6 +897,54 @@ end }'''
             f"&standby_battery={1 if orig_cfg.get('standby_battery', False) else 0}"
         )
         self.assertEqual(self.request('/api/config', 'PUT', restore)[0], 200)
+
+    def test_portable_data_beside_binary(self):
+        self.process.terminate()
+        self.process.wait(timeout=5)
+        marker = '<!doctype html><html><body>Portable bundle marker</body></html>'
+        portable_proc = None
+        try:
+            with tempfile.TemporaryDirectory(prefix='desk-hub-portable-') as tmp:
+                tmp_path = Path(tmp)
+                bundle = tmp_path / 'bundle'
+                work = tmp_path / 'work'
+                data_dir = bundle / 'data'
+                data_dir.mkdir(parents=True)
+                work.mkdir()
+
+                exe = bundle / 'zephyr.exe'
+                shutil.copy2(BINARY, exe)
+                (data_dir / 'index.html').write_text(marker, encoding='utf-8')
+                src_data = ROOT / 'applications/desk-hub/data'
+                for sub in ('apps', 'lib', 'avatars', 'memories'):
+                    shutil.copytree(src_data / sub, data_dir / sub)
+
+                portable_proc = subprocess.Popen(
+                    [str(exe), '-rt'],
+                    cwd=str(work),
+                    env={**os.environ, 'SDL_VIDEODRIVER': 'dummy'},
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                deadline = time.monotonic() + 20
+                ready = False
+                while time.monotonic() < deadline:
+                    if portable_proc.poll() is not None:
+                        self.fail('Portable simulator exited prematurely')
+                    try:
+                        self.request('/api/apps')
+                        ready = True
+                        break
+                    except (OSError, urllib.error.URLError):
+                        time.sleep(0.05)
+                self.assertTrue(ready, 'Portable simulator website did not start')
+                self.assertEqual(self.request('/'), (200, marker))
+                self.assertEqual(self.request('/api/library/desk.lua')[0], 200)
+        finally:
+            if portable_proc is not None and portable_proc.poll() is None:
+                portable_proc.terminate()
+                portable_proc.wait(timeout=5)
+            self.start()
 
 
 if __name__ == '__main__':

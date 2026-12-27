@@ -60,6 +60,12 @@ Build and flash the ESP32-S3 board with MCUboot:
    west build --sysbuild -b esp32s3_rlcd_4_2/esp32s3/procpu ws-desk-hub/applications/desk-hub -d build/desk-hub-flash
    west flash -d build/desk-hub-flash
 
+GitHub Actions builds three downloadable artifacts on each run:
+
+* ``desk-hub-esp32s3``: ``zephyr.signed.bin`` for **Settings → Firmware** web updates
+* ``desk-hub-data``: ``desk-hub-data.json.gz`` for **Settings → Data & Assets** web updates
+* ``desk-hub-simulator``: portable Linux x86_64 ``zephyr.exe`` with ``data/`` (run ``chmod +x zephyr.exe`` after unzipping)
+
 Workspace layout
 ----------------
 
