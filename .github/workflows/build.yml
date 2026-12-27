@@ -48,8 +48,9 @@ jobs:
           west init -l ws-desk-hub
           west config update.narrow true
           west update -o=--depth=1
+          python -m pip install -r zephyr/scripts/requirements-base.txt
+          west packages -m hal_espressif -m mcuboot pip --install --ignore-venv-check
           west zephyr-export
-          west packages pip --install --ignore-venv-check
           west sdk install -t xtensa-espressif_esp32s3_zephyr-elf -H --personal-access-token "$GITHUB_TOKEN"
           west blobs fetch -l 'lib/esp32s3/.*' hal_espressif
 

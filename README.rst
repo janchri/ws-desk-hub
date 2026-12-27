@@ -25,8 +25,8 @@ for the workspace, then run:
    git clone https://github.com/janchri/ws-desk-hub.git
    west init -l ws-desk-hub
    west update
-   west zephyr-export
    west packages pip --install
+   west zephyr-export
    west sdk install
 
 
