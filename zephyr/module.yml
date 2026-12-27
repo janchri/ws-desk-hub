@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+name: janchri-ws-desk-hub
+build:
+  settings:
+    board_root: .
+    snippet_root: .
+    module_ext_root: .
