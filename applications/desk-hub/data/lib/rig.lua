@@ -24,19 +24,19 @@ local CHOREO_ALIAS = {
 
 local MOOD_GROUP = {
   sleep = "sleep", charge = "sleep", snooze = "sleep", hang = "sleep",
-  calm = "calm", loaf = "calm", perch = "calm", innocent = "calm", orb = "calm", boot = "calm", radio = "calm",
-  sad = "sad", behind = "sad", loss = "sad", sulk = "sad",
+  calm = "calm", loaf = "calm", perch = "calm", innocent = "calm", orb = "calm", boot = "calm", radio = "calm", land = "calm",
+  sad = "sad", behind = "sad", loss = "sad", sulk = "sad", crumple = "sad",
   worried = "worried", delay = "worried", tense = "worried", stubborn = "worried", stare = "worried", glare = "worried",
   stretch = "proud", bow = "proud", fluff = "proud", tall = "proud",
-  rain = "rain", wash = "rain", storm = "rain",
-  fly = "float", levitate = "float", chase = "float", twirl = "float",
+  rain = "rain", wash = "rain", storm = "rain", soggy = "rain", boat = "rain",
+  fly = "float", levitate = "float", chase = "float", twirl = "float", soar = "float", swoop = "float",
   sneak = "sneak", prowl = "sneak", slink = "sneak", peek = "sneak", dive = "sneak",
-  headbang = "rock", rave = "rock", boogie = "rock", juggle = "rock", drum = "rock", opera = "rock", fire = "rock", pollen = "rock",
+  headbang = "rock", rave = "rock", boogie = "rock", juggle = "rock", drum = "rock", opera = "rock", fire = "rock", pollen = "rock", nosedive = "rock",
   knead = "cozy", purr = "cozy", wave = "cozy",
-  cheer = "cheer", dance = "cheer", firework = "cheer", bloom = "cheer", helmet = "cheer",
-  hurry = "hurry", zoom = "hurry", zoomies = "hurry", strut = "hurry", trot = "hurry", joust = "hurry",
+  cheer = "cheer", dance = "cheer", firework = "cheer", bloom = "cheer", helmet = "cheer", barrel = "cheer",
+  hurry = "hurry", zoom = "hurry", zoomies = "hurry", strut = "hurry", trot = "hurry", joust = "hurry", airmail = "hurry",
   panic = "panic", rush = "panic", overload = "panic", shriek = "panic",
-  alert = "alert", caught = "alert", bray = "alert", buck = "alert", hatdrop = "alert", tail = "alert",
+  alert = "alert", caught = "alert", bray = "alert", buck = "alert", hatdrop = "alert", tail = "alert", stall = "alert", bonk = "alert",
 }
 
 -- Flat clip arrays: {caption, t,xm(0=bx,1=tx,2=d1,3=abs),dx,dl(-1=0),sq,ln,hd,al,ar,ex,face, ...}
@@ -97,7 +97,7 @@ local CLIPS = {
     30,2,0,2.5,1.04,-0.65,1.5,-0.6,0.8,0.8,3, 42,1,0,0,0.95,0,0.6,0.2,0.2,0.4,0},
 }
 
-local REST_ACTS = {sleep = true, hang = true, snooze = true, perch = true, sulk = true, sad = true}
+local REST_ACTS = {sleep = true, hang = true, snooze = true, perch = true, sulk = true, sad = true, land = true, crumple = true}
 local URGENT_ACTS = {panic = true, alert = true, hurry = true}
 local CUE_KEYS = {"open", "sad", "worried", "panic", "hurry", "cheer", "quiet", "night", "rain"}
 

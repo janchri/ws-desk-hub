@@ -32,6 +32,17 @@ for the workspace, then run:
 
 Run commands from this **workspace root**, the directory containing ``.west/``,
 ``ws-desk-hub/``, and ``zephyr/``. In each new shell, activate ``.venv`` again.
+To use an existing Zephyr workspace instead of creating a new one, clone
+``ws-desk-hub`` into that workspace root, select its manifest, and fetch its
+modules:
+
+.. code-block:: sh
+
+   source .venv/bin/activate
+   git clone https://github.com/janchri/ws-desk-hub.git
+   west config manifest.path ws-desk-hub
+   west update
+
 ESP32-S3 builds also need:
 
 .. code-block:: sh

@@ -38,7 +38,10 @@ function dashboard.app(opts)
     conway = "game_of_life", tamagotchi = "pocket_pet",
   }
   local CUE_MAP = {idle = "open", calm = "quiet", chase = "night", sleep = "night"}
-  local ACT_OWN_POSE = {hang = true, sleep = true, snooze = true, innocent = true, charge = true, peek = true}
+  local ACT_OWN_POSE = {
+    hang = true, sleep = true, snooze = true, innocent = true, charge = true,
+    peek = true, land = true, crumple = true, boat = true, nosedive = true, bonk = true,
+  }
 
   local pet_names = H.avatar.list and H.avatar.list() or {}
   local pet_idx = 1

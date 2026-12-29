@@ -195,4 +195,6 @@ const SAMPLE_BUNDLE_B64='__BUNDLE_B64__';
         self.assertIn('rig.lua', parsed['lib'])
         self.assertIn('brays.lua', parsed['avatars'])
         self.assertIn('brays.md', parsed['memories'])
+        self.assertIn('glider.lua', parsed['avatars'])
+        self.assertIn('glider.md', parsed['memories'])
         self.assertIn('id="data-upload"', parsed['web'])

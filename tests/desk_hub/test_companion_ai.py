@@ -668,6 +668,81 @@ print("battery saver without throttling ok")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertIn('battery saver without throttling ok', res.stdout)
 
+    def test_glider_companion_acts_and_standby_bounds(self):
+        mem_path = ROOT / 'applications/desk-hub/data/memories/glider.md'
+        self.assertTrue(mem_path.is_file(), 'glider.md missing')
+        self.assertLessEqual(mem_path.stat().st_size, 2048, 'glider.md exceeds 2048 B')
+
+        script = r'''
+local root = arg[1]
+local function read(p) local f = assert(io.open(p)); local s = f:read("a"); f:close(); return s end
+assert(load(read(root .. "/web/preview_shim.lua"), "shim"))()
+SET_RIG(read(root .. "/lib/rig.lua"))
+local glider_src = read(root .. "/avatars/glider.lua")
+REG("glider", glider_src)
+SET_ACT("glider")
+
+local pet = hub.avatar.load("glider")
+assert(pet.name == "Glider", "unexpected name: " .. tostring(pet.name))
+assert(hub.rig.get_cue_acts("rain"):find("boat", 1, true), "rain cue missing boat")
+assert(hub.rig.get_cue_acts("sad"):find("crumple", 1, true), "sad cue missing crumple")
+assert(hub.rig.get_cue_acts("sad"):find("nosedive", 1, true), "sad cue missing nosedive")
+assert(hub.rig.get_cue_acts("hurry"):find("airmail", 1, true), "hurry cue missing airmail")
+assert(hub.rig.get_cue_acts("worried"):find("bonk", 1, true), "worried cue missing bonk")
+
+local moods = {
+  "idle", "soar", "swoop", "twirl", "barrel", "airmail", "nosedive",
+  "bonk", "crumple", "sad", "boat", "rain", "stall", "land", "calm", "sleep", "panic",
+}
+for _, m in ipairs(moods) do
+  pet.set_mood(m)
+  local steps = (m == "nosedive" or m == "bonk" or m == "crumple") and {6, 12, 16} or {14}
+  for _, n in ipairs(steps) do
+    for _ = 1, n do pet.step("tick", {no_sky = true}) end
+    for _, no_props in ipairs({false, true}) do
+      local g = pet.draw({
+        x = 0, y = 96, cols = 100, rows = 39, scale = 4, no_sky = true, no_props = no_props,
+      })
+      assert(g and g.type == "grid" and #g.cells == 3900, "bad grid for " .. m)
+      assert(
+        g.cells:find("1", 1, true) and g.cells:find("0", 1, true),
+        "empty/solid grid for " .. m
+      )
+      local sky = g.cells:sub(1, 1000)
+      assert(not sky:find("1", 1, true), "no_sky violated in rows 1..10 for mood " .. m)
+    end
+  end
+
+  local buf = {}
+  for r = 1, 39 do buf[r] = string.rep("0", 100) end
+  pet.draw_into(buf, {cols = 100, ground = 37, no_floor = true, no_sky = true})
+  assert(table.concat(buf):find("1", 1, true), "draw_into empty for " .. m)
+
+  local widgets = pet.render("tick")
+  assert(type(widgets) == "table" and #widgets >= 2, "render failed for " .. m)
+  assert(type(pet.anchor().x) == "number" and #pet.caption() > 0)
+end
+
+-- Standby determinism: after 24 ticks in sleep with no_sky, consecutive frames stay static.
+pet.set_mood("sleep")
+for _ = 1, 24 do pet.step("tick", {no_sky = true}) end
+local f1 = pet.draw({x = 0, y = 96, cols = 100, rows = 39, scale = 4, no_sky = true})
+pet.step("tick", {no_sky = true})
+local f2 = pet.draw({x = 0, y = 96, cols = 100, rows = 39, scale = 4, no_sky = true})
+assert(f1.cells == f2.cells, "standby sleep grid should be static across ticks")
+assert(not f1.cells:sub(1, 1000):find("1", 1, true), "standby sleep violated no_sky")
+print("glider companion ok")
+'''
+        res = subprocess.run(
+            [LUA, '-', str(ROOT / 'applications/desk-hub/data')],
+            input=script,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn('glider companion ok', res.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()
