@@ -71,6 +71,14 @@ Build and flash the ESP32-S3 board with MCUboot:
    west build --sysbuild -b esp32s3_rlcd_4_2/esp32s3/procpu ws-desk-hub/applications/desk-hub -d build/desk-hub-flash
    west flash -d build/desk-hub-flash
 
+Build and flash a fresh LittleFS ``/data`` image via USB (requires ``pip install littlefs-python``; overwrites existing ``/data``):
+
+.. code-block:: sh
+
+   rm -f storage.img
+   python ws-desk-hub/applications/desk-hub/tools/prepare_storage.py storage.img
+   esptool --port /dev/ttyACM0 write-flash 0x420000 storage.img
+
 GitHub Actions builds three downloadable artifacts on each run:
 
 * ``desk-hub-esp32s3``: ``zephyr.signed.bin`` for **Settings → Firmware** web updates

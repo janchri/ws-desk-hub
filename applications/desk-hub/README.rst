@@ -38,11 +38,12 @@ Build the board
    west build --sysbuild -b esp32s3_rlcd_4_2/esp32s3/procpu ws-desk-hub/applications/desk-hub -d build/desk-hub-flash
    west flash -d build/desk-hub-flash
 
-Prepare a fresh LittleFS image separately (requires ``littlefs-python``):
+Prepare and flash a fresh LittleFS image via USB (requires ``littlefs-python``):
 
 .. code-block:: console
 
    pip install littlefs-python
+   rm -f storage.img
    python ws-desk-hub/applications/desk-hub/tools/prepare_storage.py storage.img
    esptool --port /dev/ttyACM0 write-flash 0x420000 storage.img
 
